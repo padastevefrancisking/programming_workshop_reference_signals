@@ -1,0 +1,25 @@
+[gd_scene load_steps=2 format=3 uid="uid://btj2nl062cca4"]
+
+[ext_resource type="Script" uid="uid://d2ifj56ncslek" path="res://Scripts/Menu.gd" id="1_3kf3n"]
+
+[node name="Menu" type="Node2D"]
+script = ExtResource("1_3kf3n")
+
+[node name="PlayButton" type="Button" parent="."]
+offset_left = 384.0
+offset_top = 182.0
+offset_right = 768.0
+offset_bottom = 266.0
+theme_override_font_sizes/font_size = 30
+text = "Play"
+
+[node name="QuitButton" type="Button" parent="."]
+offset_left = 383.0
+offset_top = 353.0
+offset_right = 770.0
+offset_bottom = 436.0
+theme_override_font_sizes/font_size = 30
+text = "Quit"
+
+[connection signal="pressed" from="PlayButton" to="." method="_on_play_button_pressed"]
+[connection signal="pressed" from="QuitButton" to="." method="_on_quit_button_pressed"]
