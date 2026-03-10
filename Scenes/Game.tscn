@@ -1,6 +1,7 @@
-[gd_scene load_steps=17 format=3 uid="uid://b7aj05n6in8sk"]
+[gd_scene load_steps=19 format=3 uid="uid://b7aj05n6in8sk"]
 
 [ext_resource type="Script" uid="uid://dombqgj28ftv0" path="res://Scripts/Character.gd" id="1_3cx6b"]
+[ext_resource type="Script" uid="uid://blfpotp5dv5to" path="res://Scripts/Game.gd" id="1_wxwew"]
 [ext_resource type="Texture2D" uid="uid://cux258rm4fqhx" path="res://Assets/Foxy/Sprites/jump/player-jump-2.png" id="2_wxwew"]
 [ext_resource type="Texture2D" uid="uid://2ft64yypqabx" path="res://Assets/Foxy/Sprites/idle/player-idle-1.png" id="3_acvyw"]
 [ext_resource type="Texture2D" uid="uid://dmyoa0nv4bj4n" path="res://Assets/Foxy/Sprites/idle/player-idle-2.png" id="4_alh3a"]
@@ -80,9 +81,17 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_356ba"]
 size = Vector2(1152, 84)
 
-[node name="Game" type="Node2D"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wxwew"]
+size = Vector2(102, 165)
+
+[node name="Game" type="Node2D" node_paths=PackedStringArray("main_menu_button", "quit_button")]
+process_mode = 3
+script = ExtResource("1_wxwew")
+main_menu_button = NodePath("Main Menu")
+quit_button = NodePath("Quit")
 
 [node name="Character" type="CharacterBody2D" parent="."]
+process_mode = 1
 position = Vector2(15, 15)
 script = ExtResource("1_3cx6b")
 
@@ -102,3 +111,52 @@ position = Vector2(9, 521)
 [node name="PlatformHitbox" type="CollisionShape2D" parent="Platform"]
 position = Vector2(566, 80)
 shape = SubResource("RectangleShape2D_356ba")
+
+[node name="State Switch Label" type="Label" parent="."]
+offset_left = 784.0
+offset_top = 14.0
+offset_right = 1133.0
+offset_bottom = 88.0
+theme_override_font_sizes/font_size = 30
+text = "State Switches: 0"
+
+[node name="Door" type="Area2D" parent="."]
+
+[node name="Door Hitbox" type="CollisionShape2D" parent="Door"]
+position = Vector2(574, 475)
+shape = SubResource("RectangleShape2D_wxwew")
+
+[node name="Door Notification Label" type="Label" parent="."]
+visible = false
+offset_left = 383.0
+offset_top = 248.0
+offset_right = 773.0
+offset_bottom = 360.0
+theme_override_font_sizes/font_size = 30
+text = "You entered the door!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Main Menu" type="Button" parent="."]
+visible = false
+offset_left = 319.0
+offset_top = 124.0
+offset_right = 823.0
+offset_bottom = 213.0
+theme_override_font_sizes/font_size = 30
+text = "Main Menu"
+
+[node name="Quit" type="Button" parent="."]
+visible = false
+offset_left = 319.0
+offset_top = 281.0
+offset_right = 823.0
+offset_bottom = 370.0
+theme_override_font_sizes/font_size = 30
+text = "Quit"
+
+[connection signal="state_switched" from="Character" to="." method="_on_character_state_switched"]
+[connection signal="body_entered" from="Door" to="." method="_on_door_body_entered"]
+[connection signal="body_exited" from="Door" to="." method="_on_door_body_exited"]
+[connection signal="pressed" from="Main Menu" to="." method="_on_main_menu_pressed"]
+[connection signal="pressed" from="Quit" to="." method="_on_quit_pressed"]

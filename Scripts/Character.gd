@@ -7,12 +7,17 @@ enum State {
 	FALL
 }
 
+signal state_switched(weight: int)
+
 const SPEED = 300.0
 const JUMP_VELOCITY = -400.0
 
 var current_state : State = State.IDLE
 var current_direction : int
 var last_faced_direction : int
+
+var jump_state_weight := 2
+var nonjump_state_weight := 1
 
 @onready var sprite := $Sprite
 
@@ -64,17 +69,20 @@ func play_idle_logic():
 	if current_direction != 0:
 		print("IDLE -> RUN")
 		current_state = State.RUN
+		state_switched.emit(nonjump_state_weight)
 		return
 	
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 		print("IDLE -> JUMP")
 		current_state = State.JUMP
+		state_switched.emit(jump_state_weight)
 		return
 	
 	if not is_on_floor():
 		print("IDLE -> FALL")
 		current_state = State.FALL
+		state_switched.emit(nonjump_state_weight)
 		return
 		
 	# Logic
@@ -87,6 +95,7 @@ func play_run_logic():
 	if current_direction == 0:
 		print("RUN -> IDLE")
 		current_state = State.IDLE
+		state_switched.emit(nonjump_state_weight)
 		return
 	
 	# RUN to JUMP
@@ -94,12 +103,14 @@ func play_run_logic():
 		velocity.y = JUMP_VELOCITY
 		print("RUN -> JUMP")
 		current_state = State.JUMP
+		state_switched.emit(jump_state_weight)
 		return
 	
 	# RUN to FALL
 	if not is_on_floor():
 		print("RUN -> FALL")
 		current_state = State.FALL
+		state_switched.emit(nonjump_state_weight)
 		return
 	
 	# Logic
@@ -114,17 +125,20 @@ func play_jump_logic(delta: float):
 		if current_direction != 0:
 			print("JUMP -> RUN")
 			current_state = State.RUN
+			state_switched.emit(nonjump_state_weight)
 			return
 		
 		# JUMP to IDLE
 		elif  current_direction == 0:
 			print("JUMP -> IDLE")
 			current_state = State.IDLE
+			state_switched.emit(nonjump_state_weight)
 			return
 	
 	if velocity.y > 0:
 		print("JUMP -> FALL")
 		current_state = State.FALL
+		state_switched.emit(nonjump_state_weight)
 		return
 	
 	# Logic
@@ -139,10 +153,13 @@ func play_fall_logic(delta: float):
 		if current_direction == 0:
 			print("FALL -> IDLE")
 			current_state = State.IDLE
+			state_switched.emit(nonjump_state_weight)
 			return
 		elif current_direction != 0:
 			print("FALL -> RUN")
 			current_state = State.RUN
+			state_switched.emit(nonjump_state_weight)
+			return
 	
 	# Logic
 	velocity += get_gravity() * delta
